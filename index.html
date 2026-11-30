@@ -76,33 +76,50 @@ pre{margin:4px 0;padding:6px 8px;border-radius:6px;background:var(--bg);overflow
 .term-prompt{color:#4cd387;margin-right:8px;font-weight:600;white-space:pre}
 #term-in{flex:1;background:transparent;border:none;color:#fff;font:inherit;outline:none;caret-color:#fff;padding:0}
 
-/* Easter Eggs (GPU Optimized) */
-.egg{position:fixed;z-index:9999;pointer-events:none;will-change:transform}
-.egg.ball{
-  width:16px;height:16px;background:var(--ac);border-radius:50%;bottom:20px;left:-20px;
-  box-shadow:0 2px 10px rgba(0,0,0,0.2);
-  animation:egg-flow 3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-}
-.egg.ant{
-  width:4px;height:3px;background:var(--tx);border-radius:2px;bottom:5px;left:-10px;
-  animation:egg-crawl 3s linear forwards;
-}
-@keyframes egg-flow {
-  0% { transform: translateX(0vw) translateY(0) rotate(0deg); }
-  25% { transform: translateX(30vw) translateY(-40px) rotate(180deg); }
-  50% { transform: translateX(60vw) translateY(10px) rotate(360deg); }
-  75% { transform: translateX(90vw) translateY(-20px) rotate(540deg); }
-  100% { transform: translateX(110vw) translateY(0) rotate(720deg); }
-}
-@keyframes egg-crawl {
-  0% { transform: translate(0, 0); }
-  25% { transform: translate(30vw, -4px); }
-  50% { transform: translate(60vw, 2px); }
-  75% { transform: translate(90vw, -2px); }
-  100% { transform: translate(110vw, 0); }
-}
-
-@media(prefers-reduced-motion:reduce){.egg{display:none}}
+/* Easter eggs */
+.egg{position:fixed;z-index:9999}
+.egg.clip{right:4vw;top:22vh;width:min(270px,75vw);display:flex;flex-direction:column;align-items:flex-end;gap:10px;cursor:pointer;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.clip .bub{background:#ffffe1;color:#000;border:1px solid #000;border-radius:6px;padding:10px 12px;font:13px/1.4 Tahoma,system-ui,sans-serif;box-shadow:3px 3px 0 rgba(0,0,0,.35);position:relative}
+.clip .bub::after{content:"";position:absolute;right:46px;bottom:-8px;border:8px solid transparent;border-top-color:#000;border-bottom:0}
+.clip small{display:block;margin-top:6px;opacity:.7}
+.clip svg{width:90px;height:150px;margin-right:26px;transform-origin:50% 100%;animation:wob 1.6s ease-in-out infinite}
+.clip .eye{transform-box:fill-box;transform-origin:center;animation:blink 3s infinite}
+.egg.bsod{inset:0;background:#0000aa;color:#fff;font:16px/1.5 "Lucida Console",Consolas,monospace;padding:7vh 8vw;white-space:pre-wrap;cursor:pointer;overflow:hidden;animation:fadein .15s both}
+.bsod b{background:#aaa;color:#0000aa;padding:0 8px}
+.bsod i{font-style:normal;animation:cur 1s steps(1) infinite}
+.egg.pac{left:0;right:0;top:40vh;height:70px;overflow:hidden;pointer-events:none}
+.pac .dots{position:absolute;inset:26px 0;background:radial-gradient(circle,#ffd7a3 5px,transparent 6px) 0 0/36px 18px repeat-x;animation:eat 5s linear forwards}
+.pacman{position:absolute;top:5px;left:0;will-change:transform;width:60px;height:60px;border-radius:50%;background:#ffd400;animation:run 5s linear forwards,chomp .28s linear infinite}
+.pacman::after{content:"";position:absolute;left:30px;top:10px;width:8px;height:8px;border-radius:50%;background:#000}
+.ghost{position:absolute;top:10px;left:0;width:50px;height:50px;will-change:transform;animation:run 5s linear var(--d) both}
+.egg.bug{left:0;top:0;width:72px;height:54px;cursor:crosshair;will-change:transform;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.bug svg{width:100%;height:100%;overflow:visible}
+.bug .legs{animation:leg .12s infinite alternate}
+@keyframes leg{to{transform:translateY(1.6px)}}
+.egg.banner{left:50%;top:14px;transform:translateX(-50%);background:var(--panel);color:var(--tx);border:3px solid var(--tx);border-radius:10px;padding:10px 18px;text-align:center;font:600 15px system-ui,sans-serif;box-shadow:4px 4px 0 var(--tx);pointer-events:none;animation:fadein .3s both}
+.banner small{font-weight:400;color:var(--mu)}
+.egg.rain{inset:0;background:#000;cursor:pointer;animation:rainlife 5.5s both}
+.rain canvas{position:absolute;inset:0;width:100%;height:100%}
+.rain p{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:0 8vw;text-align:center;color:#c8ffc8;font:700 clamp(16px,3vw,28px)/1.6 "Lucida Console",monospace;text-shadow:0 0 12px #0f0}
+.egg.w95{inset:0;pointer-events:none}
+.w95 .win{position:absolute;width:min(300px,80vw);background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:1px 1px 0 #000,6px 8px 18px rgba(0,0,0,.35);font:12px Tahoma,"MS Sans Serif",sans-serif;pointer-events:auto;animation:pop .25s both}
+.win .tb{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:700;padding:3px 6px;display:flex;justify-content:space-between}
+.win .bd{display:flex;gap:12px;padding:14px 12px;align-items:center}
+.win .ic{flex:none;width:32px;height:32px;border-radius:50%;background:#d00;color:#fff;font:700 22px/32px Arial,sans-serif;text-align:center}
+.w95 .win button{display:block;margin:0 auto 10px;min-width:76px;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;padding:3px 10px;font:inherit}
+.w95 .win button:active{border-color:#404040 #fff #fff #404040;transform:none}
+@keyframes rainlife{0%{opacity:0}12%,85%{opacity:.95}100%{opacity:0}}
+@keyframes pop{from{transform:scale(.2) translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes wob{0%,100%{rotate:-4deg}50%{rotate:5deg}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes cur{50%{opacity:0}}
+@keyframes run{from{transform:translateX(-70px)}to{transform:translateX(100vw)}}
+@keyframes eat{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 0 100%)}}
+@keyframes chomp{0%,100%{clip-path:polygon(50% 50%,100% 20%,100% 0,0 0,0 100%,100% 100%,100% 80%)}50%{clip-path:polygon(50% 50%,100% 49%,100% 0,0 0,0 100%,100% 100%,100% 51%)}}
+@keyframes bugrun{0%{left:-90px;top:30vh}25%{left:30vw;top:58vh}50%{left:55vw;top:35vh}75%{left:80vw;top:62vh}100%{left:110vw;top:40vh}}
+@keyframes boom{to{transform:scale(2.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.egg.move{display:none}}
 .card:focus-visible{outline:2px solid var(--ac)}
 #logo-i{cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 /* Confirm dialog */
@@ -227,28 +244,48 @@ function doReset(){cancel=true;setTimeout(()=>cancel=false,50);push();code.value
 // ---- Easter Eggs Logic (Fast & Memory Safe) ----
 let eggTimer = null;
 let eggCooldown = false;
+const CLIP_SVG=`<svg viewBox="0 0 60 100" aria-hidden="true"><path d="M38 14V66a14 14 0 0 1-28 0V26a9 9 0 0 1 18 0V64a4 4 0 0 1-8 0V30" fill="none" stroke="#9aa3b2" stroke-width="5" stroke-linecap="round"/><g class="eye"><circle cx="20" cy="38" r="5.5" fill="#fff" stroke="#333"/><circle cx="21" cy="39" r="2" fill="#000"/></g><g class="eye"><circle cx="31" cy="38" r="5.5" fill="#fff" stroke="#333"/><circle cx="32" cy="39" r="2" fill="#000"/></g></svg>`;
+const JOKES=["It looks like you're writing C++. Would you like help?","Tip: the bug is always on the line you're SURE is fine.","I see you're using raw pointers. Bold choice. 🫡","Have you tried turning it off and on again?","\"It works on my machine\" is not a deployment strategy.","It looks like you're debugging. Want me to blame the compiler?"];
+function eggEl(cls,html,life,dismiss=true){const d=document.createElement('div');d.className='egg '+cls;d.innerHTML=html;document.body.appendChild(d);if(dismiss)d.addEventListener('click',()=>d.remove());setTimeout(()=>d.remove(),life);return d}
+function eggClippy(){eggEl('clip',`<div class="bub">${JOKES[Math.floor(Math.random()*JOKES.length)]}<small>☐ Don't show me this tip again</small></div>${CLIP_SVG}`,7500)}
+function eggBSOD(){eggEl('bsod',`<b> CppDebug </b>\n\nA problem has been detected and your code has been shut down to protect your ego.\n\nSEGMENTATION_FAULT (core dumped)\n\nIf this is the first time you've seen this error screen, congratulations.\nIf not, check your pointers. Again.\n\n*** STOP: 0x0000000B (0xDEADBEEF, 0x00C0FFEE, 0x0BADF00D)\n\n...just kidding, your code is fine. 😄\nClick anywhere to continue<i>_</i>`,4800)}
+const ghost=(c,d)=>`<svg class="ghost" viewBox="0 0 14 14" style="color:${c};--d:${d}"><path fill="currentColor" d="M1 13V7a6 6 0 0 1 12 0v6l-2-2-2 2-2-2-2 2-2-2z"/><circle cx="5" cy="6" r="2" fill="#fff"/><circle cx="9.5" cy="6" r="2" fill="#fff"/><circle cx="5.7" cy="6.2" r="1" fill="#22f"/><circle cx="10.2" cy="6.2" r="1" fill="#22f"/></svg>`;
+function eggPacman(){eggEl('move pac','<div class="dots"></div><div class="pacman"></div>'+ghost('#ff3b30','1s')+ghost('#ff9de2','1.35s')+ghost('#2ee6e6','1.7s'),7500,false)}
+const BUG_SVG=`<svg viewBox="-2 -4 68 50"><g class="legs" stroke="#222" stroke-width="2.5" stroke-linecap="round"><path d="M22 8L16 1M30 6L30 -1M38 8L44 1M22 32L16 39M30 34L30 41M38 32L44 39"/></g><ellipse cx="30" cy="20" rx="19" ry="14" fill="#e63946"/><path d="M30 6V34" stroke="#222" stroke-width="2"/><g fill="#222"><circle cx="22" cy="14" r="3"/><circle cx="22" cy="26" r="3"/><circle cx="38" cy="13" r="3"/><circle cx="38" cy="27" r="3"/><circle cx="51" cy="20" r="7.5"/></g><path d="M55 15Q60 8 65 10M55 25Q60 32 65 30" fill="none" stroke="#222" stroke-width="2"/></svg>`;
+const SPLAT=`<svg viewBox="-2 -4 68 50"><g fill="#7bd14a"><circle cx="32" cy="22" r="15"/><circle cx="16" cy="16" r="6"/><circle cx="50" cy="30" r="7"/><circle cx="46" cy="10" r="4"/><circle cx="12" cy="32" r="4"/></g></svg>`;
+function eggBug(){
+  eggEl('move banner','A wild <b>BUG</b> appeared!<br><small>Click it to squash it!</small>',7500,false);
+  const b=eggEl('move bug',BUG_SVG,8000,false),t0=performance.now();let dead=false,X=0,Y=0;
+  const step=now=>{if(dead||!b.isConnected)return;const t=(now-t0)/7000,W=innerWidth,H=innerHeight;if(t>1){b.remove();return}
+    X=-80+t*(W+160);Y=H*.5+Math.sin(t*10)*H*.2-27;const a=Math.atan2(2*H*Math.cos(t*10),W+160);
+    b.style.transform=`translate3d(${X}px,${Y}px,0) rotate(${a}rad)`;requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+  b.onclick=()=>{dead=true;b.onclick=null;b.innerHTML=SPLAT;b.style.cursor='default';b.style.transform=`translate3d(${X}px,${Y}px,0)`;b.style.transition='opacity .9s .5s';b.style.opacity=0;toast('Bug squashed! One less to fix 🎉');setTimeout(()=>b.remove(),1500)}
+}
+function eggMatrix(){
+  const w=eggEl('rain','<canvas></canvas><p>Wake up, dev…<br>The bug has you.<br>Follow the white rabbit to line 42.</p>',5600),c=w.firstChild,W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d'),fs=18,G='{}();<>#&*:=+-/01'.split(''),Y=Array.from({length:Math.ceil(W/fs)},()=>Math.random()*-40);let last=0;
+  x.fillStyle='#000';x.fillRect(0,0,W,H);x.font=fs+'px monospace';
+  const f=now=>{if(!w.isConnected)return;
+    if(now-last>45){last=now;x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,0,W,H);
+      Y.forEach((y,i)=>{x.fillStyle=y>0&&Math.random()<.04?'#fff':'#2dff6a';x.fillText(G[Math.random()*G.length|0],i*fs,y*fs);Y[i]=y*fs>H&&Math.random()>.97?0:y+1})}
+    requestAnimationFrame(f)};
+  requestAnimationFrame(f)
+}
+const W95=["Error: Task failed successfully.","Warning: Success. Your code compiled. Suspicious.","semicolon.exe has stopped working.","Not enough memory. Try downloading more RAM.","Press any key to continue. (Where is the ANY key?)","This program has performed an illegal operation and will be shut down."];
+function eggW95(){const w=eggEl('w95','',9500,false);
+  W95.forEach((m,i)=>{const d=document.createElement('div');d.className='win';d.style.cssText=`left:calc((100vw - min(300px,80vw)) * ${i/5});top:${10+i*9}vh;animation-delay:${i*.4}s`;
+    d.innerHTML=`<div class="tb"><span>CppDebug</span><span>✕</span></div><div class="bd"><div class="ic">×</div><div>${m}</div></div><button>OK</button>`;
+    d.querySelector('button').onclick=()=>d.remove();w.appendChild(d)})}
+const EGGS=[eggClippy,eggBSOD,eggPacman,eggBug,eggMatrix,eggW95];let lastEgg=-1;
 function triggerEasterEgg(force = false) {
     if (eggCooldown && !force) return;
     eggCooldown = true;
-    clearTimeout(eggTimer); // Fix: Clear previous timer to prevent memory leak
-    eggTimer = setTimeout(() => eggCooldown = false, 6 * 60 * 1000); // cooldown shorter than the 7-min interval
-
-    const isAnts = Math.random() > 0.5;
-    if (isAnts) {
-        for (let i = 0; i < 3; i++) {
-            const ant = document.createElement('div');
-            ant.className = 'egg ant';
-            ant.style.bottom = (5 + Math.random() * 20) + 'px';
-            ant.style.animationDelay = (Math.random() * 0.4) + 's';
-            document.body.appendChild(ant);
-            setTimeout(() => ant.remove(), 3200);
-        }
-    } else {
-        const ball = document.createElement('div');
-        ball.className = 'egg ball';
-        document.body.appendChild(ball);
-        setTimeout(() => ball.remove(), 3100);
-    }
+    clearTimeout(eggTimer);
+    eggTimer = setTimeout(() => eggCooldown = false, 6 * 60 * 1000);
+    document.querySelectorAll('.egg').forEach(e => e.remove());
+    const pool = matchMedia('(prefers-reduced-motion:reduce)').matches ? [0, 1, 5] : [0, 1, 2, 3, 4, 5];
+    let i; do { i = pool[Math.floor(Math.random() * pool.length)]; } while (i === lastEgg && pool.length > 1);
+    lastEgg = i; EGGS[i]();
 }
 setInterval(triggerEasterEgg, 7 * 60 * 1000);
 // Hidden trigger: press the logo twice within 1s (forces the egg and restarts the cooldown)
