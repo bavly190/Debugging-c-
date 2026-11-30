@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CppDebug – C++ Workspace</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#fafafa; --panel:#fff; --bd:#e0e0e6; --tx:#1c1c22; --mu:#6b6b78; --ac:#4f6df5; 
+  --er:#d93a3a; --wa:#c98a00; --in:#2a8bd8; --ok:#1f9d5c;
+  --term-bg:#121212; --term-tx:#cccccc; --on:#fff; color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#16161a;--panel:#1e1e24;--bd:#2f2f38;--tx:#e6e6ec;--mu:#8b8b98;--ac:#7b92ff;--on:#10131f;color-scheme:dark;--er:#ff6b6b;--wa:#f0b429;--in:#5cb3ff;--ok:#4cd387}}
+:root[data-theme=dark]{--bg:#16161a;--panel:#1e1e24;--bd:#2f2f38;--tx:#e6e6ec;--mu:#8b8b98;--ac:#7b92ff;--on:#10131f;color-scheme:dark;--er:#ff6b6b;--wa:#f0b429;--in:#5cb3ff;--ok:#4cd387}
+:root[data-theme=midnight]{color-scheme:dark;--bg:#0b1020;--panel:#121a30;--bd:#243052;--tx:#dfe6ff;--mu:#7f8bb3;--ac:#6ea8ff;--on:#10131f;--er:#ff6b81;--wa:#ffc35c;--in:#5cc8ff;--ok:#4ee3a0}
+
+html{scroll-padding-top:env(safe-area-inset-top,0px)} *{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px Inter,system-ui,-apple-system,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+/* Header & Controls */
+header{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--panel);flex-wrap:wrap;box-shadow:0 1px 3px rgba(0,0,0,.05);z-index:10}
+.logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin-right:auto}
+.logo i{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--ac);color:var(--on);font:700 12px monospace}
+.logo b{color:var(--ac)}
+button,select{background:var(--panel);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer;transition:all .15s}
+button:hover,select:hover{border-color:var(--ac)}
+button.p{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}
+button:active{transform:translateY(1px)} button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button:focus-visible,select:focus-visible,#code:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+
+/* Layout */
+main{flex:1;display:grid;grid-template-columns:1.4fr 1fr;gap:10px;padding:10px;min-height:0}
+.right-col{display:flex;flex-direction:column;gap:10px;min-height:0}
+@media(max-width:800px){
+  body{overflow:auto}
+  main{grid-template-columns:1fr;display:flex;flex-direction:column}
+  .pane{min-height:45vh;flex:none}
+  .right-col{flex:none}
+}
+.pane{background:var(--panel);border:1px solid var(--bd);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ph{padding:8px 12px;border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center;color:var(--mu);font-size:13px;background:var(--panel)}
+
+/* Editor */
+.ed{flex:1;display:flex;align-items:flex-start;min-height:0;overflow:auto;font:13px/20px "JetBrains Mono",Consolas,monospace;position:relative}
+#gut{position:sticky;left:0;z-index:1;flex:none;width:52px;background:var(--panel);text-align:right;padding:8px 8px 8px 0;color:var(--mu);border-right:1px solid var(--bd);white-space:pre;user-select:none}
+#code{flex:none;width:100%;height:100px;border:0;outline:0;resize:none;padding:8px;background:transparent;color:var(--tx);font:inherit;white-space:pre;overflow:hidden;tab-size:4;caret-color:var(--ac)}
+::selection{background:color-mix(in srgb,var(--ac) 35%,transparent)}
+.sbar{display:flex;justify-content:space-between;padding:4px 12px;border-top:1px solid var(--bd);font-size:12px;color:var(--mu);background:var(--panel);z-index:2}
+
+/* Autocomplete Dropdown */
+#ac{position:absolute;z-index:50;min-width:260px;max-width:90%;background:var(--panel);border:1px solid var(--bd);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);font:12px system-ui,sans-serif;overflow:hidden;display:none}
+#ac .i{padding:6px 12px;display:flex;gap:12px;justify-content:space-between;cursor:pointer}
+#ac .i.on{background:var(--ac);color:var(--on)}
+#ac .h{padding:4px 12px;color:var(--mu);border-top:1px solid var(--bd);font-size:11px;background:var(--bg)}
+#ac .mu {opacity: 0.8}
+
+/* Analysis Results */
+#res{flex:1;overflow:auto;padding:8px;background:var(--bg)}
+.card{border:1px solid var(--bd);border-left:4px solid var(--in);border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:pointer;background:var(--panel);transition:background .15s}
+.card:hover{background:color-mix(in srgb,var(--ac) 7%,transparent)}
+.card.error{border-left-color:var(--er)} .card.warning{border-left-color:var(--wa)} .card.sel{outline:2px solid var(--ac)}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
+.card.error .tag{color:var(--er)} .card.warning .tag{color:var(--wa)} .card.info .tag{color:var(--in)}
+pre{margin:4px 0;padding:6px 8px;border-radius:6px;background:var(--bg);overflow:auto;font:12px monospace}
+.del{border-left:3px solid var(--er)} .add{border-left:3px solid var(--ok)}
+.bar{height:4px;background:var(--bd);margin-top:-1px;z-index:11;position:relative}
+#pb{height:100%;width:0;background:var(--ac);transition:width .1s}
+
+/* Terminal UI */
+#term-pane{flex:1;background:var(--term-bg);color:var(--term-tx);font-family:"JetBrains Mono",Consolas,monospace;display:flex;flex-direction:column;cursor:text}
+.term-ph{background:#1a1a1a;border-bottom:1px solid #333;color:#888;padding:6px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+#term-out{flex:1;overflow-y:auto;padding:10px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.term-row{display:flex;padding:0 10px 10px 10px;align-items:center;font-size:13px}
+.term-prompt{color:#4cd387;margin-right:8px;font-weight:600;white-space:pre}
+#term-in{flex:1;background:transparent;border:none;color:#fff;font:inherit;outline:none;caret-color:#fff;padding:0}
+
+/* Easter Eggs (GPU Optimized) */
+.egg{position:fixed;z-index:9999;pointer-events:none;will-change:transform}
+.egg.ball{
+  width:16px;height:16px;background:var(--ac);border-radius:50%;bottom:20px;left:-20px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.2);
+  animation:egg-flow 3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+.egg.ant{
+  width:4px;height:3px;background:var(--tx);border-radius:2px;bottom:5px;left:-10px;
+  animation:egg-crawl 3s linear forwards;
+}
+@keyframes egg-flow {
+  0% { transform: translateX(0vw) translateY(0) rotate(0deg); }
+  25% { transform: translateX(30vw) translateY(-40px) rotate(180deg); }
+  50% { transform: translateX(60vw) translateY(10px) rotate(360deg); }
+  75% { transform: translateX(90vw) translateY(-20px) rotate(540deg); }
+  100% { transform: translateX(110vw) translateY(0) rotate(720deg); }
+}
+@keyframes egg-crawl {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(30vw, -4px); }
+  50% { transform: translate(60vw, 2px); }
+  75% { transform: translate(90vw, -2px); }
+  100% { transform: translate(110vw, 0); }
+}
+
+@media(prefers-reduced-motion:reduce){.egg{display:none}}
+.card:focus-visible{outline:2px solid var(--ac)}
+/* Confirm dialog */
+#dlg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:16px}
+#dlg[hidden]{display:none}
+.dlg-box{width:min(420px,100%);background:var(--panel);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:18px 18px 14px;box-shadow:0 16px 48px rgba(0,0,0,.35)}
+.dlg-box h3{margin:0 0 8px;font-size:16px}
+.dlg-box p{margin:0 0 16px;color:var(--mu);line-height:1.5;white-space:pre-line}
+.dlg-b{display:flex;justify-content:flex-end;gap:8px}
+button.danger{background:var(--er);border-color:var(--er);color:var(--on);font-weight:600}
+/* General Utils */
+.mu{color:var(--mu)}
+.set{position:relative}
+.set summary{list-style:none;cursor:pointer;border:1px solid var(--bd);border-radius:8px;padding:6px 12px;background:var(--panel)}
+.set summary::-webkit-details-marker{display:none}
+.set>div{position:absolute;right:0;top:115%;z-index:30;min-width:230px;padding:12px;display:grid;gap:8px;background:var(--panel);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+::-webkit-scrollbar{width:10px;height:10px} ::-webkit-scrollbar-thumb{background:var(--bd);border-radius:6px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--mu)}
+#term-pane ::-webkit-scrollbar-thumb{background:#444}
+#toast{position:fixed;right:14px;bottom:14px;background:var(--ok);color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:60} #toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>{}</i><span>Cpp<b>Debug</b></span></div>
+  <input type="file" id="up" accept=".cpp,.cc,.cxx,.h,.hpp,.hh,.hxx" hidden>
+  <button onclick="up.click()">Upload file</button>
+  <button onclick="undo()" id="bu" disabled>Undo</button>
+  <button onclick="redo()" id="br" disabled>Redo</button>
+  <button onclick="dl()">Export</button>
+  <button onclick="resetAll()">Reset</button>
+  <details class="set"><summary>Settings</summary>
+    <div>
+      <label><input type="checkbox" id="acOn" checked> Autocomplete</label>
+      <label><input type="checkbox" id="snOn" checked> Snippets</label>
+      <label><input type="checkbox" id="pairOn" checked> Auto-close & indent</label>
+      <label>Standard <select id="std"><option value="11">C++11</option><option value="17" selected>C++17</option><option value="20">C++20</option></select></label>
+    </div>
+  </details>
+  <label class="mu"><input type="checkbox" id="auto" checked> Auto-analyze</label>
+  <select id="theme" onchange="setTheme(this.value)" title="Theme">
+    <option value="auto">Theme: Auto</option><option value="light">Light</option><option value="dark">Dark</option><option value="midnight">Midnight</option>
+  </select>
+  <button class="p" id="go" onclick="analyze()">Analyze Code</button>
+</header>
+<div class="bar"><div id="pb"></div></div>
+
+<main>
+  <!-- EDITOR PANE -->
+  <section class="pane">
+    <div class="ph"><span id="fn">untitled.cpp</span><span id="st" class="mu" style="margin-left:auto"></span></div>
+    <div class="ed" id="ed">
+      <div id="gut">1</div>
+      <textarea id="code" aria-label="C++ code editor" spellcheck="false" placeholder="Paste C++ code here…"></textarea>
+    </div>
+    <div class="sbar"><span id="pos">Ln 1, Col 1</span><span id="live"></span></div>
+  </section>
+
+  <!-- ANALYSIS & TERMINAL -->
+  <div class="right-col">
+    <section class="pane" style="flex:1;">
+      <div class="ph">
+        <span id="sum" aria-live="polite" style="flex:1;font-weight:600">No analysis yet</span>
+        <select id="flt" aria-label="Filter issues" onchange="render()"><option value="all">All</option><option>error</option><option>warning</option><option>info</option></select>
+      </div>
+      <div id="res"><p class="mu">Workspace ready. Start typing, or use the terminal below.</p></div>
+    </section>
+
+    <section class="pane" id="term-pane" onclick="if(getSelection().isCollapsed)$('term-in').focus()">
+      <div class="term-ph"><span>Terminal - bash</span><span>~/workspace</span></div>
+      <div id="term-out">CppDebug Terminal v1.1. Type <span style="color:#5cc8ff">help</span> for commands.</div>
+      <div class="term-row">
+        <span class="term-prompt">user@cppdebug:~$</span>
+        <input type="text" id="term-in" aria-label="Terminal input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </div>
+    </section>
+  </div>
+</main>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t" hidden>
+  <div class="dlg-box"><h3 id="dlg-t"></h3><p id="dlg-m"></p>
+    <div class="dlg-b"><button id="dlg-c">Cancel</button><button id="dlg-o" class="danger"></button></div></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let issues = [], sel = -1, hist = [], fut = [], orig = null, cancel = false, base = '';
+const code = $('code');
+const tick=()=>new Promise(r=>setTimeout(r,0));
+function pushH(v){if(hist[hist.length-1]!==v){hist.push(v);if(hist.length>200)hist.shift()}}
+let snapT;
+function commit(){clearTimeout(snapT);if(base!==code.value){pushH(base);fut=[];base=code.value;btn()}}
+function push(){commit();if(code.value)pushH(code.value);base=code.value;fut=[]}
+code.addEventListener('input',()=>{clearTimeout(snapT);snapT=setTimeout(commit,400)});
+window.addEventListener('resize',()=>gut());
+
+
+// ---- Core Editor (Lines & Sizing) ----
+function gut(){const ls=code.value.split('\n'),n=ls.length;let mx=0;for(const l of ls)if(l.length>mx)mx=l.length;$('gut').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');code.style.height=(n*20+36)+'px';code.style.width=Math.max($('ed').clientWidth-52,mx*8+40)+'px'}
+code.addEventListener('input',()=>{gut();$('st').textContent='● not exported';if(orig===null)orig=code.value;});
+
+// ---- File Management ----
+['dragover','drop'].forEach(e=>document.addEventListener(e,ev=>{if(!ev.dataTransfer||![...ev.dataTransfer.types].includes('Files'))return;ev.preventDefault();if(e==='drop')load(ev.dataTransfer.files[0])}));
+$('up').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+function load(f){if(!f)return;if(!/\.(cpp|cc|cxx|h|hpp|hh|hxx)$/i.test(f.name)){toast('Unsupported file type');return}
+f.text().then(t=>{push();code.value=t;base=t;orig=t;$('fn').textContent=f.name;$('st').textContent='';gut();fut=[];issues=[];render();btn();refreshSyms();pos();toast('Loaded '+f.name+' (Undo restores previous code)');printTerm(`Loaded ${f.name}`,'#5cc8ff');analyze(true)})}
+function afterSet(){gut();btn();refreshSyms();pos();$('st').textContent='● not exported';analyze()}
+function undo(){commit();if(!hist.length)return;fut.push(code.value);code.value=hist.pop();base=code.value;afterSet()}
+function redo(){commit();if(!fut.length)return;pushH(code.value);code.value=fut.pop();base=code.value;afterSet()}
+function dl(){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([code.value],{type:'text/plain'}));a.href=u;a.download=$('fn').textContent;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$('st').textContent='';toast('Exported '+$('fn').textContent)}
+function askConfirm(title,msg,okText){return new Promise(res=>{
+  const d=$('dlg'),ok=$('dlg-o'),no=$('dlg-c'),prev=document.activeElement;
+  $('dlg-t').textContent=title;$('dlg-m').textContent=msg;ok.textContent=okText;d.hidden=false;no.focus();
+  const done=v=>{d.hidden=true;ok.onclick=no.onclick=d.onclick=null;document.removeEventListener('keydown',kd,true);if(prev&&prev.focus)prev.focus();res(v)};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}else if(e.key==='Tab'){e.preventDefault();const f=[no,ok],i=f.indexOf(document.activeElement);f[(i+(e.shiftKey?-1:1)+2)%2].focus()}};
+  ok.onclick=()=>done(true);no.onclick=()=>done(false);d.onclick=e=>{if(e.target===d)done(false)};
+  document.addEventListener('keydown',kd,true)})}
+function resetAll(){if(!code.value.trim()){doReset();return}
+  askConfirm('Reset workspace?','This clears the editor, results, terminal and your saved draft.\nYou can still Undo the code until you close or reload the page.','Reset').then(ok=>{if(ok)doReset()})}
+function doReset(){cancel=true;setTimeout(()=>cancel=false,50);push();code.value='';orig=null;fut=[];base='';issues=[];$('fn').textContent='untitled.cpp';$('st').textContent='';$('pb').style.width='0';$('go').disabled=false;gut();btn();$('res').innerHTML='';$('sum').textContent='No analysis yet';$('term-out').innerHTML='';printTerm('Workspace reset.','green')}
+
+// ---- Easter Eggs Logic (Fast & Memory Safe) ----
+let eggTimer = null;
+let eggCooldown = false;
+function triggerEasterEgg(force = false) {
+    if (eggCooldown && !force) return;
+    eggCooldown = true;
+    clearTimeout(eggTimer); // Fix: Clear previous timer to prevent memory leak
+    eggTimer = setTimeout(() => eggCooldown = false, 6 * 60 * 1000); // cooldown shorter than the 7-min interval
+
+    const isAnts = Math.random() > 0.5;
+    if (isAnts) {
+        for (let i = 0; i < 3; i++) {
+            const ant = document.createElement('div');
+            ant.className = 'egg ant';
+            ant.style.bottom = (5 + Math.random() * 20) + 'px';
+            ant.style.animationDelay = (Math.random() * 0.4) + 's';
+            document.body.appendChild(ant);
+            setTimeout(() => ant.remove(), 3200);
+        }
+    } else {
+        const ball = document.createElement('div');
+        ball.className = 'egg ball';
+        document.body.appendChild(ball);
+        setTimeout(() => ball.remove(), 3100);
+    }
+}
+setInterval(triggerEasterEgg, 7 * 60 * 1000); 
+
+// ---- Terminal Logic ----
+const termOut = $('term-out'), termIn = $('term-in');
+let cmdHist = [], histIdx = 0;
+function printTerm(text, color='') {
+    const div = document.createElement('div');
+    div.textContent = text; if(color) div.style.color = color;
+    termOut.appendChild(div);while(termOut.childNodes.length>500)termOut.removeChild(termOut.firstChild);termOut.scrollTop = termOut.scrollHeight;
+}
+termIn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        const cmd = termIn.value.trim(); termIn.value = '';
+        printTerm('user@cppdebug:~$ ' + cmd, '#fff');
+        if (cmd) { cmdHist.push(cmd); histIdx = cmdHist.length; processCmd(cmd); }
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault(); if (histIdx > 0) { histIdx--; termIn.value = cmdHist[histIdx]; }
+    } else if (e.key === 'ArrowDown') {
+        e.preventDefault(); if (histIdx < cmdHist.length - 1) { histIdx++; termIn.value = cmdHist[histIdx]; }
+        else { histIdx = cmdHist.length; termIn.value = ''; }
+    }
+});
+function processCmd(cmd) {
+    const args = cmd.split(/\s+/), prog = args[0].toLowerCase();
+    switch (prog) {
+        case 'help':
+            printTerm('Commands: help, clear, ls, pwd, date, history, whoami, echo, analyze, g++/clang++ <file>', '#5cc8ff'); break;
+        case 'clear': termOut.innerHTML = ''; break;
+        case 'ls': printTerm($('fn').textContent + '  a.out'); break;
+        case 'whoami': printTerm('user'); break;
+        case 'pwd': printTerm('/home/user/workspace'); break;
+        case 'date': printTerm(new Date().toString()); break;
+        case 'history': cmdHist.forEach((c,i)=>printTerm(' '+(i+1)+'  '+c)); break;
+        case 'echo': printTerm(args.slice(1).join(' ')); break;
+        case 'summon': triggerEasterEgg(true); printTerm('The spirits have been summoned.', '#b7791f'); break;
+        case 'analyze': 
+            analyze().then(() => printTerm('Analysis complete.', '#4cd387')); 
+            break;
+        case 'g++': case 'clang++':
+            if(!code.value.trim()){printTerm('error: no input (editor is empty)','#ff6b6b');break}printTerm(`Compiling ${args.slice(1).find(a=>!a.startsWith('-'))||$('fn').textContent}...`);
+            analyze().then(() => { // Fix: Wait for the promise to resolve properly
+                const errs = issues.filter(i => i.sev === 'error').length;
+                if (errs > 0) printTerm(`Failed: ${errs} error(s) found.`, '#ff6b6b');
+                else printTerm('No errors found by static checks (this is not a real compile).', '#4cd387');
+            }); break;
+        case './a.out': printTerm('Blocked: Running in web sandbox.', '#f0b429'); break;
+        default: printTerm(`bash: ${prog}: command not found`, '#ff6b6b');
+    }
+}
+
+// ---- Autocomplete & Snippets Data ----
+let acItems=[], acIdx=0, acOpen=false, acSess=null, noAc=false, syms=[], symT, hdrs=new Set(), acMem=false;
+const KW='if else for while do switch case default break continue return class struct enum namespace template typename const constexpr static void int long short char bool float double auto nullptr true false new delete try catch throw public private protected virtual override using sizeof'.split(' ');
+const LIB=[['std::cout','Standard output','iostream',11],['std::cin','Standard input','iostream',11],['std::cerr','Error output','iostream',11],['std::endl','Newline and flush','iostream',11],['std::string','Text string','string',11],['std::vector','Dynamic array','vector',11],['std::map','Sorted key/value map','map',11],['std::unordered_map','Hash map','unordered_map',11],['std::unique_ptr','Owning smart pointer','memory',11],['std::make_unique','Create a unique_ptr','memory',14],['std::shared_ptr','Shared smart pointer','memory',11],['std::sort','Sort a range','algorithm',11],['std::getline','Read a line','string',11]];
+const METH=[['push_back','Append element',1],['emplace_back','Construct at end',1],['pop_back','Remove last',0],['size','Number of elements',0],['empty','Is it empty?',0],['clear','Remove all',0],['begin','Iterator to start',0],['end','Iterator past end',0],['c_str','C-style string',0],['length','String length',0]];
+const SN={
+  main:['Minimal main()','int main() {\n    ${1:// code}\n    return 0;\n}$0'],
+  for:['Standard for loop','for (int i = 0; i < ${1:n}; ++i) {\n    ${2:// code}\n}$0'],
+  forr:['Reverse for loop','for (int i = ${1:n} - 1; i >= 0; --i) {\n    ${2:// code}\n}$0'],
+  fore:['Range-based for','for (auto& ${1:item} : ${2:container}) {\n    ${3:// code}\n}$0'],
+  cout:['Print to console','std::cout << ${1:value} << std::endl;$0'],
+  class:['Basic class','class ${1:Name} {\npublic:\n    ${2:// members}\n};$0']
+};
+const PR={'(':')','[':']','{':'}','"':'"',"'":"'"};
+
+// ---- Autocomplete Logic ----
+function parseSn(b,ind){let out='',rg=[],i=0;b=b.split('\n').join('\n'+ind);while(i<b.length){const m=/^\$(?:\{(\d+)(?::([^}]*))?\}|0)/.exec(b.slice(i,i+80));if(m){const t=m[2]||'';rg.push([out.length,out.length+t.length]);out+=t;i+=m[0].length}else out+=b[i++]}return{text:out,rg}}
+function ins(t){noAc=true;if(!document.execCommand('insertText',false,t)){code.setRangeText(t,code.selectionStart,code.selectionEnd,'end');code.dispatchEvent(new Event('input'))}noAc=false}
+function refreshSyms(){const cnt=new Map(),re=/\b[A-Za-z_]\w{2,}\b/g,v=code.value;let m,n=0;while((m=re.exec(v))&&n++<15000)cnt.set(m[0],(cnt.get(m[0])||0)+1);const cm=/[A-Za-z_]\w*$/.exec(v.slice(0,code.selectionStart));if(cm&&cnt.get(cm[0])===1)cnt.delete(cm[0]);syms=[...cnt.keys()];hdrs=new Set();const hr=/#\s*include\s*[<"]([\w./]+)[>"]/g;while((m=hr.exec(v)))hdrs.add(m[1])}
+function acPrefix(){const c=code.selectionStart,v=code.value,ls=v.lastIndexOf('\n',c-1)+1,pre=v.slice(ls,c),m=/[A-Za-z_][\w:]*$/.exec(pre);if(!m)return null;if(!strip(pre)[0].endsWith(m[0]))return null;acMem=/(\.|->)$/.test(pre.slice(0,pre.length-m[0].length));return{word:m[0],start:c-m[0].length}}
+function acCands(w){const l=w.toLowerCase(),o=[];
+  if(acMem){for(const [k,d,a] of METH)if(k.startsWith(l)&&k!==w)o.push({label:k,ins:k+'()',caret:a,desc:d,sc:k.length/100});return o.sort((a,b)=>a.sc-b.sc).slice(0,8)}
+  const sd=+$('std').value;
+  if($('snOn').checked)for(const k in SN)if(k.startsWith(l))o.push({label:k,desc:SN[k][0],sn:1,body:SN[k][1],sc:k.length/100});
+  for(const k of KW)if(k.startsWith(l)&&k!==w&&!($('snOn').checked&&SN[k]))o.push({label:k,ins:k,desc:'keyword',sc:1+k.length/100});
+  for(const [k,d,h,v] of LIB){if(v>sd)continue;const nm=k.startsWith('std::')?k.slice(5):k;if(!(k.toLowerCase().startsWith(l)||(!l.includes(':')&&nm.startsWith(l))))continue;const has=hdrs.has(h);o.push({label:k,ins:k,desc:has?d:d+' · needs <'+h+'>',sc:(has?2:2.5)+k.length/100})}
+  for(const s of syms)if(s!==w&&s.toLowerCase().startsWith(l)&&!KW.includes(s))o.push({label:s,ins:s,desc:'in this file',sc:3+s.length/100});
+  return o.sort((a,b)=>a.sc-b.sc).slice(0,8)}
+function acHide(){acOpen=false;const b=$('ac');if(b)b.style.display='none'}
+function acPaint(){const b=$('ac');[...b.querySelectorAll('.i')].forEach((r,i)=>r.classList.toggle('on',i===acIdx))}
+function acShow(){const p=acPrefix();if(!$('acOn').checked||acSess||!p||p.word.length<2){acHide();return}
+  const c=acCands(p.word);if(!c.length){acHide();return}acItems=c;acIdx=0;acOpen=true;let b=$('ac');if(!b){b=document.createElement('div');b.id='ac';$('ed').appendChild(b)}b.textContent='';
+  c.forEach((it,i)=>{const r=document.createElement('div');r.className='i'+(i?'':' on');const a=document.createElement('b'),s=document.createElement('span');a.textContent=it.label;s.textContent=it.desc;s.className='mu';r.append(a,s);r.onmousedown=ev=>{ev.preventDefault();acAccept(it)};b.appendChild(r)});
+  const h=document.createElement('div');h.className='h';h.textContent='↑↓ nav · Tab/Enter accept · Esc close';b.appendChild(h);
+  const v=code.value,ls=v.lastIndexOf('\n',p.start-1)+1,ln=v.slice(0,p.start).split('\n').length-1;b.style.display='block';b.style.left=Math.max(60,60+(p.start-ls)*7.8)+'px';b.style.top=(8+(ln+1)*20)+'px'}
+function acAccept(it){const p=acPrefix();if(!p)return;const v=code.value,ls=v.lastIndexOf('\n',p.start-1)+1,ind=/^[ \t]*/.exec(v.slice(ls))[0];push();code.setSelectionRange(p.start,code.selectionStart);let text=it.ins,rg=[];if(it.sn){const r=parseSn(it.body,ind);text=r.text;rg=r.rg}
+  acHide();code.focus();ins(text);if(it.caret){const c=code.selectionStart-it.caret;code.setSelectionRange(c,c)}if(rg.length){acSess={rg:rg.map(r=>[r[0]+p.start,r[1]+p.start]),i:0};code.setSelectionRange(acSess.rg[0][0],acSess.rg[0][1])}gut();btn()}
+function snTab(back){const s=acSess,cur=s.rg[s.i],e=code.selectionEnd,d=e-cur[1];if(e<cur[0]){acSess=null;return}cur[1]=e;for(let j=s.i+1;j<s.rg.length;j++){s.rg[j][0]+=d;s.rg[j][1]+=d}
+  let n=s.i+(back?-1:1);if(n<0)n=0;if(n>=s.rg.length){acSess=null;code.setSelectionRange(e,e);return}s.i=n;code.setSelectionRange(s.rg[n][0],s.rg[n][1])}
+
+// ---- Editor Keyboard Logic ----
+code.addEventListener('input',()=>{if(noAc)return;clearTimeout(symT);symT=setTimeout(refreshSyms,500);acShow()});
+code.addEventListener('mousedown',()=>{acHide();acSess=null});code.addEventListener('blur',()=>setTimeout(acHide,150));
+code.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.altKey){const k=e.key.toLowerCase();
+    if(k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
+    if(k==='y'){e.preventDefault();redo();return}
+    if(k==='enter'){e.preventDefault();analyze();return}
+    if(k==='s'){e.preventDefault();dl();return}
+  }
+  if(acOpen&&$('acOn').checked&&!e.isComposing){
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();acIdx=(acIdx+(e.key==='ArrowDown'?1:acItems.length-1))%acItems.length;acPaint();return}
+    if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();acAccept(acItems[acIdx]);return}
+    if(e.key==='Escape'){e.preventDefault();acHide();return}
+  }
+  if(acSess&&code.selectionStart<acSess.rg[0][0])acSess=null;
+  if(e.key==='Tab'){e.preventDefault();if(acSess)snTab(e.shiftKey);else if(!e.shiftKey){push();ins('    ');btn();}return}
+  if(e.key==='Escape'){acSess=null;return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  
+  const ch=e.key,v=code.value,s=code.selectionStart,en=code.selectionEnd,nx=v[s],pv=v[s-1];
+  if(!$('pairOn').checked)return;
+  
+  if(ch.length===1){
+    if(')]}"\''.includes(ch)&&s===en&&nx===ch){e.preventDefault();code.setSelectionRange(s+1,s+1);return}
+    if(PR[ch]){
+      push();
+      if(s!==en){e.preventDefault();ins(ch+v.slice(s,en)+PR[ch]);btn();return}
+      if(nx&&/[\w"']/.test(nx))return;
+      if((ch==='"'||ch==='\'')&&pv&&/\w/.test(pv))return;
+      e.preventDefault();ins(ch+PR[ch]);code.setSelectionRange(s+1,s+1);btn();return
+    }
+  }
+  if(e.key==='Backspace'&&s===en&&pv&&PR[pv]&&PR[pv]===nx){
+    push();e.preventDefault();
+    code.setSelectionRange(s-1,s+1);
+    if(!document.execCommand('delete')){code.setRangeText('', s-1, s+1, 'end');code.dispatchEvent(new Event('input'))} // Fix: Fallback for execCommand block
+    btn();return
+  }
+  if(e.key==='Enter'&&!e.shiftKey&&s===en){
+    const ls=v.lastIndexOf('\n',s-1)+1,ind=/^[ \t]*/.exec(v.slice(ls,s))[0];
+    if(pv==='{'){
+      push();e.preventDefault();
+      if(nx==='}'){ins('\n'+ind+'    \n'+ind);const c=s+1+ind.length+4;code.setSelectionRange(c,c)}
+      else ins('\n'+ind+'    '); btn(); return
+    }
+    if(ind){push();e.preventDefault();ins('\n'+ind);btn()}
+  }
+});
+
+// ---- Analyzer Core ----
+function strip(src){const L=src.split('\n'),out=[];let bc=false;for(const l of L){let s='',i=0,q=null;while(i<l.length){const c=l[i],d=l[i+1];if(bc){if(c==='*'&&d==='/'){bc=false;s+='  ';i+=2}else{s+=' ';i++}continue}if(q){if(c==='\\'){s+='  ';i+=2;continue}if(c===q)q=null;s+=' ';i++;continue}if(c==='/'&&d==='*'){bc=true;s+='  ';i+=2;continue}if(c==='/'&&d==='/'){break}if(c==='"'||c==="'"){q=c;s+=' ';i++;continue}s+=c;i++}out.push(s)}return out}
+let running=false, pending=false, autoT, analyzePromise = null;
+
+function analyze(silent){
+  if(running){pending=true; return analyzePromise;} // Fix: Wait for active promise
+  running=true; $('live').textContent='Analyzing…';
+  analyzePromise = (async () => {
+    try{await analyze0(silent)}finally{running=false;$('go').disabled=false} 
+    render();$('live').textContent=$('auto').checked?'● live':'○ manual';
+    if(pending){pending=false; return analyze(true)}
+  })();
+  return analyzePromise;
+}
+
+async function analyze0(silent){
+  if(!code.value.trim()){issues=[];return}
+  const pk=issues[sel]&&issues[sel].title+'|'+issues[sel].line;$('go').disabled=true;issues=[];sel=-1;const src=code.value,L=strip(src),N=L.length;
+  const add=(sev,line,col,title,why)=>issues.push({sev,line,col,title,why});
+  $('pb').style.width='10%';await tick();
+  
+  const st=[],pr={')':'(',']':'[','}':'{'};
+  for(let i=0;i<N;i++){if(/^\s*#/.test(L[i]))continue;for(let j=0;j<L[i].length;j++){const c=L[i][j];if('([{'.includes(c))st.push([c,i,j]);else if(pr[c]){const t=st.pop();if(!t||t[0]!==pr[c]){add('error',i+1,j+1,'Unmatched “'+c+'”','No matching opener found.');if(t)st.push(t)}}}}
+  for(const [c,i,j] of st)add('error',i+1,j+1,'Unclosed “'+c+'”','Opening bracket never closed.');
+  
+  const ctx=[];
+  for(let s=0;s<N;s+=300){
+    if(cancel)return; // Fix: Return to prevent phantom headers from running if canceled
+    for(let i=s;i<Math.min(N,s+300);i++){
+      const l=L[i],t=l.trim(),n=i+1;if(!t||t[0]==='#')continue;let m;
+      if(ctx.length&&ctx[ctx.length-1]==='f'&&(m=/^(?:unsigned\s+|signed\s+)?(int|float|double|char|bool|long|size_t)\s+([A-Za-z_]\w*)\s*;/.exec(t))) add('warning',n,l.indexOf(m[2])+1,'Uninitialized variable','Reading before assigning is UB.');
+      if((m=/\b(?:if|while)\s*\(\s*[A-Za-z_][\w.\[\]>-]*\s*=(?!=)/.exec(l))) add('warning',n,m.index+1,'Assignment in condition','“=” assigns; “==” compares.');
+      if(/\bgets\s*\(/.test(l))add('error',n,l.search(/\bgets/)+1,'Unsafe gets()','gets() enables buffer overflows.');
+      if(/\b(strcpy|strcat|sprintf)\s*\(/.test(l))add('warning',n,l.search(/\b(strcpy|strcat|sprintf)/)+1,'Unbounded string function','strcpy/strcat/sprintf do no bounds checking; prefer std::string or snprintf.');
+      if(/\bfor\s*\([^;]*;\s*\w+\s*<=\s*[\w.\[\]>-]+\.(size|length)\(\)/.test(l))add('warning',n,l.search(/\bfor/)+1,'Possible off-by-one','“<=” with size() runs one index past the last valid element.');
+      if(/\bvoid\s+main\s*\(/.test(l))add('warning',n,l.search(/\bvoid/)+1,'void main()','main() must return int in standard C++.');
+      if(/\bNULL\b/.test(l))add('info',n,l.search(/\bNULL\b/)+1,'Prefer nullptr','nullptr is type-safe in C++11 and later.');
+      for(const ch of l){if(ch==='{')ctx.push(/\b(class|struct|union|enum|namespace)\b/.test(t)?'t':'f');else if(ch==='}')ctx.pop()}
+    }
+    $('pb').style.width=(20+80*Math.min(1,(s+300)/N))+'%';await tick();
+  }
+  
+  const all=L.join('\n'),inc=h=>new RegExp('#\\s*include\\s*<'+h+'>').test(all);
+  const need=[[/\bstd::(cout|cin|cerr)\b/,'iostream'],[/\bstd::vector\b/,'vector'],[/\bstd::string\b/,'string'],[/\bstd::map\b/,'map'],[/\bstd::unordered_map\b/,'unordered_map'],[/\bstd::(unique_ptr|shared_ptr|make_unique|make_shared)\b/,'memory'],[/\bstd::sort\b/,'algorithm']];
+  for(const [re,h] of need){if(re.test(all)&&!inc(h)) add('warning',all.slice(0,re.exec(all).index).split('\n').length,1,'Missing <'+h+'>','Symbol used but header missing.');}
+  
+  issues.sort((a,b)=>a.line-b.line);if(pk)sel=issues.findIndex(i=>i.title+'|'+i.line===pk);$('pb').style.width='100%';setTimeout(()=>$('pb').style.width='0',300);$('go').disabled=false;
+}
+
+function render(){const f=$('flt').value,c={error:0,warning:0,info:0};issues.forEach(i=>c[i.sev]++);
+  $('sum').textContent=!code.value.trim()?'No analysis yet':issues.length?issues.length+' issues · '+c.error+' errors · '+c.warning+' warnings':'All checks passed';
+  const r=$('res');r.innerHTML='';
+  issues.forEach((it,k)=>{if(f!=='all'&&it.sev!==f)return;const d=document.createElement('div');d.className='card '+it.sev+(k===sel?' sel':'');
+  d.innerHTML='<div class="tag">'+it.sev+' · Ln '+it.line+':'+it.col+'</div><b></b>';d.querySelector('b').textContent=it.title;
+  d.onclick=()=>{sel=k;goto(it);render()};d.tabIndex=0;d.setAttribute('role','button');d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();d.onclick()}};
+  if(k===sel){const p=document.createElement('div');p.innerHTML='<p class="mu"></p>';p.firstChild.textContent=it.why;d.appendChild(p);}
+  r.appendChild(d)});
+}
+function goto(it){const ls=code.value.split('\n');let p=0;for(let i=0;i<it.line-1;i++)p+=ls[i].length+1;code.focus();code.setSelectionRange(p,p+(ls[it.line-1]||'').length);$('ed').scrollTop=Math.max(0,(it.line-4)*20)}
+
+// ---- General Utils ----
+function pos(){const c=code.selectionStart,v=code.value,ls=v.lastIndexOf('\n',c-1)+1;$('pos').textContent='Ln '+v.slice(0,c).split('\n').length+', Col '+(c-ls+1);}
+['keyup','click','input'].forEach(e=>code.addEventListener(e,pos));
+code.addEventListener('input',()=>{clearTimeout(autoT);if(!$('auto').checked||!code.value.trim())return;$('live').textContent='● editing…';autoT=setTimeout(()=>analyze(true),800)});
+
+// Fix: Theme Persistence Restored
+function setTheme(v){
+  const r=document.documentElement;
+  if(v==='auto') r.removeAttribute('data-theme');
+  else r.dataset.theme=v;
+  try { localStorage.setItem('cd-theme', v); } catch(e) {}
+}
+try { const t = localStorage.getItem('cd-theme'); if (t) { $('theme').value = t; setTheme(t); } } catch(e) {}
+
+function toast(m){const tt=$('toast');tt.textContent=m;tt.classList.add('on');setTimeout(()=>tt.classList.remove('on'),3000)}
+function btn(){$('bu').disabled=!hist.length;$('br').disabled=!fut.length}
+
+// Initialization
+refreshSyms();
+code.value='#include <iostream>\n#include <vector>\n\nint main() {\n    int count;\n    std::vector<int> v = {1, 2, 3};\n    \n    for (size_t i = 0; i <= v.size(); i++) {\n        std::cout << v[i] << std::endl;\n    }\n    \n    if (count = 3) {\n        // Typo: assignment instead of comparison\n    }\n    \n    return 0;\n}\n';
+const SK=['acOn','snOn','pairOn','auto'];
+function saveDraft(){try{const o={};SK.forEach(i=>o[i]=$(i).checked);o.std=$('std').value;localStorage.setItem('cd-draft',JSON.stringify({code:code.value,fn:$('fn').textContent,unsaved:!!$('st').textContent,s:o}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('cd-draft')||'null');if(d){
+  if(d.s){SK.forEach(i=>{if(i in d.s)$(i).checked=d.s[i]});if(d.s.std)$('std').value=d.s.std}
+  if(typeof d.code==='string'){code.value=d.code;$('fn').textContent=d.fn||'untitled.cpp';$('st').textContent=d.unsaved?'● not exported':'';refreshSyms();if(d.code.trim())toast('Restored your last session')}
+}}catch(e){}
+let draftT;code.addEventListener('input',()=>{clearTimeout(draftT);draftT=setTimeout(saveDraft,300)});
+document.querySelectorAll('.set input,.set select,#auto').forEach(el=>el.addEventListener('change',saveDraft));
+['pagehide','beforeunload'].forEach(ev=>window.addEventListener(ev,saveDraft));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveDraft()});
+setInterval(saveDraft,3000);
+base=code.value;$('auto').addEventListener('change',()=>{$('live').textContent=$('auto').checked?'● live':'○ manual'});gut(); analyze(true);
+</script>
+</body>
+</html>
